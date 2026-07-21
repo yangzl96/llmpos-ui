@@ -42,3 +42,23 @@
 - **THEN** 系统 SHALL 使用 `a-list` 组件
 - **AND** 列表项 SHALL 使用 `a-list-item` 组件
 - **AND** 使用 `:bordered="false"` 移除边框
+
+### Requirement: 图标组件使用
+系统 SHALL 使用 Arco Design 图标组件。
+
+#### Scenario: 图标导入
+- **WHEN** 使用图标
+- **THEN** 系统 SHALL 从 `@arco-design/web-vue/es/icon` 导入
+- **AND** 导入方式 SHALL 为按需导入指定图标
+
+#### Scenario: 图标大小
+- **WHEN** 渲染图标
+- **THEN** 系统 SHALL 使用 `size` 属性控制图标大小
+- **AND** 常用大小 SHALL 为 22px 或 24px
+
+#### Scenario: 常用图标
+- **WHEN** 需要功能图标
+- **THEN** 系统 SHALL 使用以下图标：
+  - 删除：`IconDelete`
+  - 添加：`IconPlus`
+  - 发送：`IconSend`

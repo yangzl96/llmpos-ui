@@ -58,34 +58,102 @@
       <!-- 右边：调试预览区域（40%）- 聊天界面 -->
       <div class="flex-1 bg-white flex flex-col">
         <!-- 消息列表（可滚动） -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-4">
-          <div v-for="(msg, index) in messages" :key="index" class="flex gap-3">
-            <!-- 头像 -->
+        <div class="flex-1 overflow-y-auto p-4 relative">
+          <!-- 空状态 -->
+          <transition name="fade" mode="out-in">
             <div
-              class="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0"
-              :class="msg.type === 'user' ? 'bg-blue-500' : 'bg-green-500'"
+              v-if="messages.length === 0"
+              class="absolute inset-0 flex flex-col items-center justify-center"
             >
-              {{ msg.type === "user" ? "用" : "AI" }}
-            </div>
-            <!-- 消息内容 -->
-            <div class="flex-1">
-              <!-- 用户名 -->
-              <div class="text-sm text-gray-600 mb-1">
-                {{ msg.type === "user" ? "用户" : "AI助手" }}
-              </div>
-              <!-- 气泡 -->
               <div
-                class="inline-block px-4 py-2 rounded-lg text-sm max-w-[80%]"
-                :class="
-                  msg.type === 'user'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-800'
-                "
+                class="w-20 h-20 mb-4 text-gray-300"
+                style="color: cornflowerblue"
               >
-                {{ msg.content }}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-full h-full"
+                >
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+                  />
+                </svg>
+              </div>
+              <p class="text-lg font-medium text-gray-600">ChatGpt聊天机器人</p>
+            </div>
+            <!-- 消息列表 -->
+            <div v-else class="space-y-4">
+              <div
+                v-for="(msg, index) in messages"
+                :key="index"
+                class="flex gap-3"
+              >
+                <!-- 头像 -->
+                <div
+                  class="w-10 h-10 rounded-full flex items-center justify-center text-white flex-shrink-0"
+                  :class="msg.role === 'human' ? 'bg-blue-500' : 'bg-green-500'"
+                >
+                  <!-- 用户图标 -->
+                  <svg
+                    v-if="msg.role === 'human'"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    class="w-6 h-6"
+                  >
+                    <path
+                      d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                    />
+                  </svg>
+                  <!-- AI 图标 -->
+                  <svg
+                    v-else
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    class="w-6 h-6"
+                  >
+                    <path
+                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+                    />
+                  </svg>
+                </div>
+                <!-- 消息内容 -->
+                <div class="flex-1">
+                  <!-- 用户名 -->
+                  <div class="text-sm text-gray-600 mb-1">
+                    {{ msg.role === "human" ? "用户" : "AI助手" }}
+                  </div>
+                  <!-- 气泡 -->
+                  <div
+                    class="inline-block px-4 py-2 rounded-lg text-sm max-w-[80%]"
+                    :class="
+                      msg.role === 'human'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-100 text-gray-800'
+                    "
+                  >
+                    <template v-if="msg.content">
+                      {{ msg.content }}
+                    </template>
+                    <template v-else>
+                      <div class="flex items-center gap-1 min-h-[22px]">
+                        <span
+                          class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                        ></span>
+                        <span
+                          class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                          style="animation-delay: 0.1s"
+                        ></span>
+                        <span
+                          class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                          style="animation-delay: 0.2s"
+                        ></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </transition>
         </div>
 
         <!-- 底部输入框（固定） -->
@@ -101,11 +169,12 @@
             <!-- 输入框 -->
             <div class="flex-1 relative">
               <input
-                v-model="inputMessage"
+                v-model="query"
                 type="text"
                 placeholder="请输入消息..."
                 class="w-full px-4 py-4 pr-28 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-base"
-                @keyup.enter="sendMessage"
+                :disabled="loading"
+                @keyup.enter="handleSend"
               />
               <!-- 右侧图标 -->
               <div
@@ -118,8 +187,10 @@
                   <icon-plus :size="22" />
                 </button>
                 <button
-                  class="p-1.5 text-blue-500 hover:text-blue-600"
-                  @click="sendMessage"
+                  class="p-1.5 hover:text-blue-600"
+                  :class="query.trim() ? 'text-blue-500' : 'text-gray-300'"
+                  :disabled="loading || !query.trim()"
+                  @click="handleSend"
                 >
                   <icon-send :size="22" />
                 </button>
@@ -136,55 +207,71 @@
 import { ref } from "vue";
 import { useRoute } from "vue-router";
 import { IconDelete, IconPlus, IconSend } from "@arco-design/web-vue/es/icon";
+import { debugApp } from "../../../api/app";
+import type { BaseResponse } from "../../../base/types";
 
 const route = useRoute();
 const appId = route.params.app_id as string;
 
-// 假消息数据
-const messages = ref([
-  {
-    type: "user",
-    content: "请介绍一下人工智能的发展历史",
-  },
-  {
-    type: "ai",
-    content:
-      "人工智能（AI）的发展历史可以追溯到20世纪50年代。1956年，约翰·麦卡锡在达特茅斯会议上首次提出了'人工智能'这个术语，标志着AI学科的正式诞生。",
-  },
-  {
-    type: "user",
-    content: "现在的AI技术有哪些应用？",
-  },
-  {
-    type: "ai",
-    content:
-      "现代AI技术已广泛应用于各个领域：\n1. 自然语言处理（如ChatGPT）\n2. 计算机视觉（如人脸识别）\n3. 自动驾驶\n4. 医疗诊断\n5. 推荐系统",
-  },
-]);
+// 消息类型定义
+interface Message {
+  role: "human" | "ai";
+  content: string;
+}
 
-// 输入框内容
-const inputMessage = ref("");
+// 响应式数据
+const messages = ref<Message[]>([]);
+const query = ref("");
+const loading = ref(false);
 
-// 发送消息
-const sendMessage = () => {
-  if (!inputMessage.value.trim()) return;
+// 处理发送消息
+const handleSend = async () => {
+  // 校验：非空、非 loading
+  if (!query.value.trim() || loading.value) return;
+
+  const userContent = query.value.trim();
+
+  // 添加用户消息
   messages.value.push({
-    type: "user",
-    content: inputMessage.value,
+    role: "human",
+    content: userContent,
   });
-  inputMessage.value = "";
-  // 模拟AI回复
-  setTimeout(() => {
-    messages.value.push({
-      type: "ai",
-      content: "这是一个模拟的AI回复消息。",
+
+  // 清空输入框
+  query.value = "";
+
+  // 添加 AI 占位消息（显示 loading）
+  messages.value.push({
+    role: "ai",
+    content: "",
+  });
+
+  // 设置 loading
+  loading.value = true;
+
+  try {
+    // 调用接口
+    const res: BaseResponse<{ content: string }> = await debugApp({
+      appId,
+      query: userContent,
     });
-  }, 1000);
+
+    // 更新 AI 消息
+    const lastIndex = messages.value.length - 1;
+    messages.value[lastIndex].content = res.data.content;
+  } catch (error) {
+    // 发生错误，移除 loading 消息
+    messages.value.pop();
+    console.error("发送消息失败:", error);
+  } finally {
+    loading.value = false;
+  }
 };
 
 // 清空消息
 const clearMessages = () => {
   messages.value = [];
+  query.value = "";
 };
 
 // 添加附件（模拟）
@@ -197,5 +284,16 @@ const addAttachment = () => {
 /* 额外的样式调整 */
 .detail-view {
   min-height: calc(100vh - 72px);
+}
+
+/* 淡入淡出动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

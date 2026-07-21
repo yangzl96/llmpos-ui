@@ -1,18 +1,18 @@
-import request from "../utils/request";
+import request from '../utils/request'
 
-/**
- * 应用调试接口
- * @param appId 应用唯一标识符 (UUID)
- * @param query 用户的提问内容
- * @returns AI 生成的回复内容
- */
-export function debugApp(appId: string, query: string): Promise<{ content: string }> {
-  return request.post(`/apps/${appId}/debug`, { query });
+// debugApp 入参类型
+export interface DebugAppParams {
+  appId: string
+  query: string
 }
 
-/**
- * 应用相关接口集合
- */
-export const appApi = {
-  debug: debugApp,
-};
+export interface DebugAppData {
+  content: string
+}
+
+// 调试应用 - 返回 Promise<BaseResponse<DebugAppData>>
+// appId 拼接在 URL 路径中，query 放在 body 中
+export const debugApp = (data: DebugAppParams) => {
+  const { appId, query } = data
+  return request.post<DebugAppData>(`/apps/${appId}/debug`, { query })
+}
